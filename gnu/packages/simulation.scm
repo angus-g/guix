@@ -31,6 +31,7 @@
   #:use-module (gnu packages bash)
   #:use-module (gnu packages bison)
   #:use-module (gnu packages boost)
+  #:use-module (gnu packages c)
   #:use-module (gnu packages check)
   #:use-module (gnu packages cmake)
   #:use-module (gnu packages compression)
@@ -54,6 +55,7 @@
   #:use-module (gnu packages mpi)
   #:use-module (gnu packages multiprecision)
   #:use-module (gnu packages ncurses)
+  #:use-module (gnu packages opencl)
   #:use-module (gnu packages pdf)
   #:use-module (gnu packages pkg-config)
   #:use-module (gnu packages pretty-print)
@@ -61,6 +63,7 @@
   #:use-module (gnu packages python)
   #:use-module (gnu packages python-build)
   #:use-module (gnu packages python-science)
+  #:use-module (gnu packages python-web)
   #:use-module (gnu packages python-xyz)
   #:use-module (gnu packages qt)
   #:use-module (gnu packages readline)
@@ -850,6 +853,200 @@ UFL is part of the FEniCS Project.")
         (base32 "10dz8x3lm68x2w3kkqcjask38h0zkhhak26jdbkppr8g9y8wny7p"))))
     (inputs '())
     (propagated-inputs (list python-numpy-1))))
+
+(define-public python-libsupermesh
+  (package
+    (name "python-libsupermesh")
+    (version "2025.4")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/firedrakeproject/libsupermesh")
+             (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32
+         "1fndmxjcm0l9kcjnc3v14x8sra4by9jx154wlmd20y374nwrz0al"))))
+    (build-system pyproject-build-system)
+    (inputs (list libspatialindex openmpi))
+    (native-inputs (list cmake-minimal gfortran python-scikit-build-core))
+    (propagated-inputs (list python-rtree))
+    (home-page "https://firedrakeproject.org")
+    (synopsis "libsupermesh")
+    (description "libsupermesh")
+    (license license:lgpl2.1+)))
+
+(define-public python-petsctools
+  (package
+    (name "python-petsctools")
+    (version "2025.3")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/firedrakeproject/petsctools")
+             (commit version)))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32
+         "0jp07vb6cbgn3qygcwywlxwlwmg652j1b7smybwrb6kjm3h7f9g5"))))
+    (build-system pyproject-build-system)
+    (native-inputs (list python-setuptools))
+    (home-page "https://firedrakeproject.org/petsctools")
+    (synopsis "petsctools")
+    (description "petsctools")
+    (license license:lgpl3+)))
+
+(define-public python-checkpoint-schedules
+  (package
+    (name "python-checkpoint-schedules")
+    (version "1.0.4")
+    (source
+      (origin
+        (method url-fetch)
+        (uri (pypi-uri "checkpoint_schedules" version))
+        (sha256
+          (base32 "1szyvh9j8gg2wdh664757y109spclwndy9h53qdzs459dld1kada"))))
+    (build-system pyproject-build-system)
+    (native-inputs (list python-setuptools))
+    (propagated-inputs (list python-numpy))
+    (home-page "https://www.firedrakeproject.org/checkpoint_schedules/")
+    (synopsis "checkpoint schedules")
+    (description "checkpoint schedules")
+    (license license:lgpl3+)))
+
+(define-public python-pyadjoint
+  (package
+    (name "python-pyadjoint")
+    (version "2025.10.1")
+    (source
+      (origin
+        (method url-fetch)
+        (uri (pypi-uri "pyadjoint_ad" version))
+        (sha256
+          (base32 "17pgrxhyaabl82ia9jg191n4rdmh6a1609h6sj36rpl4qravd9vj"))))
+    (build-system pyproject-build-system)
+    (native-inputs (list python-setuptools))
+    (propagated-inputs (list python-checkpoint-schedules python-scipy python-sympy))
+    (home-page "https://firedrakeproject.org")
+    (synopsis "pyadjoint")
+    (description "pyadjoint")
+    (license license:lgpl3+)))
+
+(define-public python-constantdict
+  (package
+    (name "python-constantdict")
+    (version "2025.3")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/matthiasdiener/constantdict")
+             (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32
+         "0cir4wwxpyf4vxi4x849prqv482i3vgy96xkzyf96ybd23vs0zld"))))
+    (build-system pyproject-build-system)
+    (native-inputs (list python-hatchling))
+    (home-page "https://matthiasdiener.github.io/constantdict/")
+    (synopsis "constantdict")
+    (description "constantdict")
+    (license license:expat)))
+
+(define-public python-islpy
+  (package
+    (name "python-islpy")
+    (version "2026.1")
+    (source
+      (origin
+        (method url-fetch)
+        (uri (pypi-uri "islpy" version))
+        (sha256
+          (base32 "0420pz5rih8kmyfiv1dvsgfp5w8irxs5dddv273859naavh0irp1"))))
+    (build-system pyproject-build-system)
+    (inputs (list isl))
+    (native-inputs
+      (list
+        cmake-minimal
+        python-nanobind
+        python-pcpp
+        python-scikit-build-core))
+    (home-page "http://pypi.org/project/islpy")
+    (synopsis "islpy")
+    (description "islpy")
+    (license license:expat)))
+
+(define-public python-loopy
+  (package
+    (name "python-loopy")
+    (version "2025.2")
+    (source
+      (origin
+        (method url-fetch)
+        (uri (pypi-uri "loopy" version))
+        (sha256
+          (base32 "0c4qvlgza7wv41xa1m7jkx9844qdwvck8i5cjad5hyp3m7rypgjb"))))
+    (build-system pyproject-build-system)
+    (native-inputs (list python-hatchling))
+    (propagated-inputs
+      (list
+        python-constantdict
+        python-islpy
+        python-numpy
+        python-pytools))
+    (home-page "http://mathema.tician.de/software/loopy")
+    (synopsis "loopy")
+    (description "loopy")
+    (license license:expat)))
+
+
+(define-public python-firedrake
+  (package
+    (name "python-firedrake")
+    (version "2025.10.2")
+    (source
+      (origin
+        (method url-fetch)
+        (uri (pypi-uri "firedrake" version))
+        (sha256
+          (base32 "1x9l9z5681m46185b0ahjichibvqgg3jcjszgj62pzpkysdkzld6"))))
+    (build-system pyproject-build-system)
+    (arguments
+     (list
+      #:phases
+      #~(modify-phases %standard-phases
+          (add-after 'unpack 'relax-requirements
+            (lambda _
+              (substitute* "pyproject.toml"
+                (("pytools\\[siphash\\]") "pytools")))))))
+    (inputs (list openmpi))
+    (native-inputs
+      (list
+        pybind11
+        python-cython
+        python-pkgconfig
+        python-pytest
+        python-setuptools))
+    (propagated-inputs
+      (list
+        python-libsupermesh
+        python-loopy
+        python-mpi4py
+        python-numpy
+        python-petsc4py
+        python-petsctools
+        python-progress
+        python-pyadjoint
+        python-pytools
+        python-requests
+        python-scipy
+        python-sympy))
+    (home-page "https://firedrakeproject.org")
+    (synopsis "Firedrake")
+    (description "Firedrake")
+    (license license:lgpl3+)))
 
 ;; XXX: This package is quite dated and upstream no longer maintains it: "This
 ;; repository was archived by the owner on Feb 21, 2022. It is now read-only."
